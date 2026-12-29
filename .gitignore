@@ -1,0 +1,9 @@
+bin/
+*.o
+*.out
+results/*.csv
+__pycache__/
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
