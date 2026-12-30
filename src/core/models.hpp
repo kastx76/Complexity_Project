@@ -11,6 +11,10 @@ struct Customer {
     double close_time;
     double weight;
     double value;
+    
+    double  get_deadline() const {
+        return close_time ;
+    }
 };
 
 struct Depot {
