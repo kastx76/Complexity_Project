@@ -9,8 +9,8 @@ struct Customer {
     std::string address;
     double open_time;
     double close_time;
-    double weight;
-    double value;
+    int weight;
+    int value;
     
     double  get_deadline() const {
         return close_time ;
