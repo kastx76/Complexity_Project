@@ -33,5 +33,4 @@ BacktrackTSPResult tsp_backtracking(const std::vector<std::vector<double>>& dist
 AssignmentResult assign_drivers_to_zones(const DriverZoneConstraints& problem);
 
 // D3: TSP with Time Windows (TSPTW) — prunes branches that arrive after close_time
-BacktrackTSPResult tsptw_backtracking(const Instance& instance,
-                                      const std::vector<std::vector<double>>& travel_time);
+BacktrackTSPResult tsptw_backtracking(const Instance& instance,const std::vector<std::vector<double>>& travel_time);

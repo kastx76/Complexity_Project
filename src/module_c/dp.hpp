@@ -34,7 +34,7 @@ struct TSPResult {
 // C1: 0/1 Knapsack (integer capacity W) — bottom-up 2D with reconstruction, top-down memoized, and 1D space-optimized
 KnapsackDPResult knapsack_01_bottom_up(const std::vector<Customer>& customers, int capacity);
 KnapsackDPResult knapsack_01_top_down(const std::vector<Customer>& customers, int capacity);
-double knapsack_01_1d(const std::vector<Customer>& customers, int capacity);
+int knapsack_01_1d(const std::vector<Customer>& customers, int capacity);
 
 // C2: All-pairs shortest paths — Floyd-Warshall vs. n runs of Dijkstra
 AllPairsShortestPaths floyd_warshall(int num_nodes, const std::vector<RoadEdge>& edges);
