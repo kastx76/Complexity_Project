@@ -1,4 +1,7 @@
 #include "module_a/divide_conquer.hpp"
+#include <algorithm>
+#include <cmath>
+#include <limits>
 #include <limits.h>
 #include <math.h>
 
@@ -80,7 +83,7 @@ void _merge(std::vector<Customer>& orders,int start1, int end1,int start2, int e
     }
 }
 
-void hybrid_merge_sort(std::vector<Customer>& orders,int start, int end ,int threshold = 16){
+void hybrid_merge_sort(std::vector<Customer>& orders,int start, int end ,int threshold){
     if (end-start <= threshold){
     _insertion_sort(orders,start,end);
     return;
@@ -110,7 +113,7 @@ int _partition(std::vector<Customer>& orders, int start, int end) {
     return i + 1;
 }
 
-void hybrid_quicksort(std::vector<Customer>& orders,int start, int end ,int threshold = 16){
+void hybrid_quicksort(std::vector<Customer>& orders,int start, int end ,int threshold){
     
     if (end - start <= 1)
         return;
@@ -169,5 +172,120 @@ long long count_inversions(std::vector<Customer> route, int start , int end){
     
     return left_count + right_count + count;
     }
+
+namespace {
+
+double euclid_dist(const Customer& a, const Customer& b) {
+    return std::hypot(a.x - b.x, a.y - b.y);
+}
+
+ClosestPairResult make_pair_result(const Customer& a, const Customer& b, double d) {
+    ClosestPairResult res{};
+    res.id1 = a.id;
+    res.x1 = static_cast<int>(a.x);
+    res.y1 = static_cast<int>(a.y);
+    res.id2 = b.id;
+    res.x2 = static_cast<int>(b.x);
+    res.y2 = static_cast<int>(b.y);
+    res.distance = d;
+    return res;
+}
+
+ClosestPairResult closest_pair_dc_rec(
+    const std::vector<Customer>& px,
+    const std::vector<Customer>& py,
+    int left,
+    int right
+) {
+    int count = right - left;
+    if (count <= 3) {
+        ClosestPairResult best{};
+        best.distance = std::numeric_limits<double>::infinity();
+        for (int i = left; i < right; i++) {
+            for (int j = i + 1; j < right; j++) {
+                double d = euclid_dist(px[i], px[j]);
+                if (d < best.distance) {
+                    best = make_pair_result(px[i], px[j], d);
+                }
+            }
+        }
+        return best;
+    }
+
+    int mid = left + count / 2;
+    double mid_x = px[mid].x;
+
+    // Partition py into left and right halves preserving y-order (O(n))
+    std::vector<Customer> py_left, py_right;
+    py_left.reserve(mid - left);
+    py_right.reserve(right - mid);
+    int left_needed = mid - left;
+    for (const auto& c : py) {
+        if (c.x < mid_x && static_cast<int>(py_left.size()) < left_needed) {
+            py_left.push_back(c);
+        } else if (c.x > mid_x) {
+            py_right.push_back(c);
+        } else {
+            // Tie on x == mid_x: fill left up to left_needed, rest to right
+            if (static_cast<int>(py_left.size()) < left_needed &&
+                (c.y < px[mid].y || (c.y == px[mid].y && c.id < px[mid].id))) {
+                py_left.push_back(c);
+            } else if (static_cast<int>(py_right.size()) < (right - mid)) {
+                py_right.push_back(c);
+            } else {
+                py_left.push_back(c);
+            }
+        }
+    }
+
+    ClosestPairResult dl = closest_pair_dc_rec(px, py_left, left, mid);
+    ClosestPairResult dr = closest_pair_dc_rec(px, py_right, mid, right);
+    ClosestPairResult best = (dl.distance <= dr.distance) ? dl : dr;
+
+    std::vector<Customer> strip;
+    strip.reserve(py.size());
+    for (const auto& c : py) {
+        if (std::abs(c.x - mid_x) < best.distance) {
+            strip.push_back(c);
+        }
+    }
+
+    int s_size = static_cast<int>(strip.size());
+    for (int i = 0; i < s_size; i++) {
+        // At most 7 subsequent points in the strip can be within best.distance
+        for (int j = i + 1; j < s_size && (strip[j].y - strip[i].y) < best.distance; j++) {
+            double d = euclid_dist(strip[i], strip[j]);
+            if (d < best.distance) {
+                best = make_pair_result(strip[i], strip[j], d);
+            }
+        }
+    }
+
+    return best;
+}
+
+} // namespace
+
+ClosestPairResult closest_pair_divide_conquer(const std::vector<Customer>& customers) {
+    if (customers.size() < 2) {
+        return ClosestPairResult{};
+    }
+
+    std::vector<Customer> px = customers;
+    std::sort(px.begin(), px.end(), [](const Customer& a, const Customer& b) {
+        if (a.x != b.x) return a.x < b.x;
+        if (a.y != b.y) return a.y < b.y;
+        return a.id < b.id;
+    });
+
+    std::vector<Customer> py = px;
+    std::sort(py.begin(), py.end(), [](const Customer& a, const Customer& b) {
+        if (a.y != b.y) return a.y < b.y;
+        if (a.x != b.x) return a.x < b.x;
+        return a.id < b.id;
+    });
+
+    return closest_pair_dc_rec(px, py, 0, static_cast<int>(px.size()));
+}
 
 
