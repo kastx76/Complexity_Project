@@ -164,7 +164,7 @@ FractionalKnapsackResult fractional_knapsack(const std::vector<Customer>& custom
             capacity= capacity - sorted_customers[i].weight;
             res.total_value += sorted_customers[i].value;
             res.total_weight += sorted_customers[i].weight;
-            res.items.push_back(FractionalSelection {sorted_customers[i].id, 1, sorted_customers[i].weight,sorted_customers[i].value}); 
+            res.items.push_back(FractionalSelection {sorted_customers[i].id, 1, static_cast<double>(sorted_customers[i].weight),static_cast<double>(sorted_customers[i].value)}); 
         }else{
             double fraction = capacity/ sorted_customers[i].weight;
             capacity = 0;
